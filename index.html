@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-container {
+            max-width: 380px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .status-bar {
+            background: #1a1a1a;
+            color: white;
+            padding: 8px 20px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .app-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #4facfe;
+            border-bottom: 3px solid #4facfe;
+            font-weight: bold;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .inventory-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .item-qr {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .item-details {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .scanner-area {
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .scanner-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .report-chart {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-header {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .chart-label {
+            width: 80px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart-progress {
+            flex: 1;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s;
+        }
+
+        .chart-value {
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #4facfe;
+        }
+
+        .action-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 📶 📶 🔋</span>
+        </div>
+        
+        <div class="app-header">
+            <div class="app-title">InventoryPro</div>
+            <div class="app-subtitle">IoT & Automation Inventory</div>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showScreen('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showScreen('add-order')">Add Order</button>
+            <button class="nav-tab" onclick="showScreen('inventory')">Inventory</button>
+            <button class="nav-tab" onclick="showScreen('scanner')">Scanner</button>
+            <button class="nav-tab" onclick="showScreen('reports')">Reports</button>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div class="screen active" id="dashboard">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-number">247</div>
+                    <div class="stat-label">Total Items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">₹45,230</div>
+                    <div class="stat-label">This Month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Low Stock</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Projects Active</div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="action-card" onclick="showScreen('add-order')">
+                    <div class="action-icon">📦</div>
+                    <div class="action-label">Add New Order</div>
+                </div>
+                <div class="action-card" onclick="showScreen('scanner')">
+                    <div class="action-icon">📱</div>
+                    <div class="action-label">Scan QR Code</div>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon">🏷️</div>
+                    <div class="action-label">Print Labels</div>
+                </div>
+                <div class="action-card" onclick="showScreen('reports')">
+                    <div class="action-icon">📊</div>
+                    <div class="action-label">View Reports</div>
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <div class="item-header">
+                    <div class="item-name">Recent Activity</div>
+                </div>
+                <div class="item-details">
+                    • Arduino Uno - 50 units added<br>
+                    • Raspberry Pi 4 - 25 units checked out to Project Alpha<br>
+                    • Sensors Kit - Low stock alert (5 remaining)
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Order Screen -->
+        <div class="screen" id="add-order">
+            <div class="form-group">
+                <label class="form-label">Item Name</label>
+                <input type="text" class="form-input" placeholder="e.g., Arduino Uno R3">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-input">
+                    <option>Select Category</option>
+                    <option>Microcontrollers</option>
+                    <option>Sensors</option>
+                    <option>Actuators</option>
+                    <option>Components</option>
+                    <option>Tools</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Supplier</label>
+                <input type="text" class="form-input" placeholder="Supplier name">
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" class="form-input" placeholder="100">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">Unit Price (₹)</label>
+                    <input type="number" class="form-input" placeholder="450">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Project (Optional)</label>
+                <select class="form-input">
+                    <option>General Stock</option>
+                    <option>Project Alpha</option>
+                    <option>Project Beta</option>
+                    <option>Project Gamma</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" class="form-input" placeholder="Shelf A-3">
+            </div>
+            
+            <button class="btn">Add to Inventory & Generate QR</button>
+        </div>
+
+        <!-- Inventory Screen -->
+        <div class="screen" id="inventory">
+            <div class="inventory-item">
+                <div class="item-header">
+                    <div class="item-name">Arduino Uno R3</div>
+                    <div class="item-qr">QR</div>
+                </div>
+                <div class="item-details">
+                    Category: Microcontrollers | Stock: 45 units<br>
+                    Supplier: ElectroTech Solutions | Location: Shelf A-1<br>
+                    Last Updated: Dec 15, 2024 | Project: General Stock
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <div class="item-header">
+                    <div class="item-name">Raspberry Pi 4 (4GB)</div>
+                    <div class="item-qr">QR</div>
+                </div>
+                <div class="item-details">
+                    Category: Microcontrollers | Stock: 12 units<br>
+                    Supplier: Pi Distributors | Location: Shelf A-2<br>
+                    Last Updated: Dec 14, 2024 | Project: Project Alpha
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <div class="item-header">
+                    <div class="item-name">DHT22 Temperature Sensor</div>
+                    <div class="item-qr">QR</div>
+                </div>
+                <div class="item-details">
+                    Category: Sensors | Stock: 5 units ⚠️<br>
+                    Supplier: SensorWorks | Location: Shelf B-1<br>
+                    Last Updated: Dec 13, 2024 | Project: Project Beta
+                </div>
+            </div>
+
+            <div class="inventory-item">
+                <div class="item-header">
+                    <div class="item-name">Servo Motor SG90</div>
+                    <div class="item-qr">QR</div>
+                </div>
+                <div class="item-details">
+                    Category: Actuators | Stock: 28 units<br>
+                    Supplier: MotorTech | Location: Shelf C-3<br>
+                    Last Updated: Dec 12, 2024 | Project: General Stock
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanner Screen -->
+        <div class="screen" id="scanner">
+            <div class="scanner-area">
+                <div class="scanner-icon">📷</div>
+                <div style="margin-bottom: 15px; font-weight: bold;">QR Code Scanner</div>
+                <div style="color: #666; font-size: 14px;">Point camera at QR code to scan</div>
+            </div>
+            
+            <button class="btn">Start Camera</button>
+            <button class="btn btn-secondary">Manual Entry</button>
+            
+            <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-weight: bold; margin-bottom: 10px;">Last Scanned:</div>
+                <div style="font-size: 14px; color: #666;">
+                    Arduino Uno R3 - QR001<br>
+                    Action: Check-out to Project Alpha<br>
+                    Timestamp: 2024-12-15 14:30
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Screen -->
+        <div class="screen" id="reports">
+            <div class="report-chart">
+                <div class="chart-header">Monthly Orders Cost (₹)</div>
+                <div class="chart-bar">
+                    <div class="chart-label">Nov 2024</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 75%;"></div>
+                    </div>
+                    <div class="chart-value">₹37,500</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Dec 2024</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 90%;"></div>
+                    </div>
+                    <div class="chart-value">₹45,230</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Jan 2025</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 30%;"></div>
+                    </div>
+                    <div class="chart-value">₹15,000</div>
+                </div>
+            </div>
+
+            <div class="report-chart">
+                <div class="chart-header">Top Categories (This Month)</div>
+                <div class="chart-bar">
+                    <div class="chart-label">Controllers</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 85%;"></div>
+                    </div>
+                    <div class="chart-value">₹19,250</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Sensors</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 60%;"></div>
+                    </div>
+                    <div class="chart-value">₹13,600</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Components</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 40%;"></div>
+                    </div>
+                    <div class="chart-value">₹9,080</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-label">Tools</div>
+                    <div class="chart-progress">
+                        <div class="chart-fill" style="width: 20%;"></div>
+                    </div>
+                    <div class="chart-value">₹3,300</div>
+                </div>
+            </div>
+
+            <button class="btn">Export Monthly Report</button>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
